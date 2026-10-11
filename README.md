@@ -42,6 +42,7 @@ git add -A && git commit -m "..." && git push
 | `git-worktree-parallel-sessions` | worktreeロースターの割り当てと後片付け | Dissidia-oo-like専用 |
 | `mermaid-diagrams` | Mermaid記法の構文とハマりどころ | 汎用 |
 | `test-case-design` | C#/Unityのテスト観点の洗い出し | 汎用（Unity前提） |
+| `blender-unity-asset` | Blender MCPでのモデル・モーション制作とUnity向けFBX書き出し（スクリプト同梱） | Dissidia-oo-like専用 |
 
 ## 注意
 

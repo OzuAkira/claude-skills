@@ -113,9 +113,14 @@ def export_unity_fbx(name, out_dir=None, dry_run=False):
             "action": anim_data.action,
             "slot": getattr(anim_data, "action_slot", None),
             "mute": [(t, t.mute) for t in anim_data.nla_tracks],
+            "strip_names": [(s, s.name) for t in anim_data.nla_tracks for s in t.strips],
         }
         for track, _ in saved["mute"]:
             track.mute = True
+        # ストリップ名は AnimData 内で一意になるよう自動で連番が付くため、
+        # 既存ストリップがアクション名と同名だとクリップ名が "JumpIn.001" のようになる。書き出し中だけ退避する。
+        for i, (strip, _) in enumerate(saved["strip_names"]):
+            strip.name = f"{TEMP_TRACK_PREFIX}saved{i}"
         anim_data.action = None
         for action in actions:
             track = anim_data.nla_tracks.new()
@@ -151,6 +156,8 @@ def export_unity_fbx(name, out_dir=None, dry_run=False):
                 anim_data.nla_tracks.remove(track)
             for track, mute in saved["mute"]:
                 track.mute = mute
+            for strip, name in saved["strip_names"]:
+                strip.name = name
             anim_data.action = saved["action"]
             if saved["slot"] is not None:
                 anim_data.action_slot = saved["slot"]

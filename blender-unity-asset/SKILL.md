@@ -54,7 +54,7 @@ Claudeが「コードで組む → `look`で目視確認 → 直す」のルー�
 
 - **1アクション = 1 Unityクリップ。** アクション名がそのままクリップ名になる(エクスポートスクリプトが`Rig|`の接頭辞を外す)。既存の命名(`Default`、`Attack`、`JumpIn`など、PascalCase)に揃え、Animatorのステート名と合わせる。`|`と前後の空白は使えない。
 - 作らないアクションが残っているとそれも書き出されるので、試作したアクションは削除する。残したいアクションには`use_fake_user = True`を付けて、保存時に消えないようにする。
-- フレームレートは`scene.render.fps = 30`に固定する。クリップの範囲は`action.use_frame_range = True`と`action.frame_start`/`frame_end`で明示する。
+- フレームレートは既存の .blend に合わせる(character 系は 60fps)。新規ファイルは`scene.render.fps = 60`にする。クリップの範囲は`action.use_frame_range = True`と`action.frame_start`/`frame_end`で明示する。
 - ループするモーション(`Default`など)は、最初と最後のキーを同じポーズにする。ループ設定(Loop Time)はUnity側のインポート設定で行う。
 - キーフレームはポーズボーンに対して`keyframe_insert`で打つ。格闘ゲーム的なメリハリが要るモーション(攻撃など)は、予備動作 → 素早い振り → 硬直 → 戻りの4段階でキーを置き、振りの区間は補間を`BEZIER`のまま間隔を詰めて速く見せる。
 - 確認は`mcp__blender__look`のアニメーションストリップ(複数フレームの並び)で行う。ユーザーに見せる場合もこの画像を使う。

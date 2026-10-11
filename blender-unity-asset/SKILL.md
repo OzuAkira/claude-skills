@@ -83,4 +83,5 @@ print(export_unity_fbx("lion"))                 # 問題がなければ書き出
 
 - **Blender 4.4以降はアクションがスロット方式(レイヤードアクション)になっている。** `action.fcurves`は空になるので、F-Curveは`action.layers[].strips[].channelbags[].fcurves`から辿る。アクションを付け替えたときに`animation_data.action_slot`が外れることがある。
 - Blenderを再インポートしてFBXを検証しても、軸変換が打ち消されてしまうので、Unity上の向きの確認にはならない。向きはUnityでプレハブを置いて確認する。
+- **MCPが使えずヘッドレス(`blender -b`)で.blendを直接書き換えるときは、同じファイルをGUIのBlenderで開いていないか必ず確認する**(`Get-Process blender`のウィンドウタイトルで分かる)。開いたままだと、ユーザーがGUIで保存した時点でメモリ上の古い版に上書きされ、ヘッドレスでの変更が消える(2026-10-11、samurai.blendに刀を追加した直後に発生)。開いている場合は閉じてもらうか、編集後に「ファイル → 復帰」で読み込み直してもらう。
 - MCPサーバーのプロセスは1つしか動かせない。複数のClaude Codeセッションから同時にBlenderを操作しない。

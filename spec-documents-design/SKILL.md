@@ -61,6 +61,7 @@ Spec-Documents/
 | 状態効果 | `System/StatusEffect`, `MasterSO/StatusEffect` |
 | 特殊パラメータ | `System/SpecialParameter`, `MasterSO/SpecialParameter` |
 | 敵ギミック | `System/Gimmick`, `MasterSO/Gimmick` |
+| 敵AI | `System/EnemyAI`, `MasterSO/Ability/ActivationConditions` |
 | 戦闘メニュー・入力 | `System/Menu`, `System/Input` |
 | ポーズ | `System/Pause` |
 | 戦闘開始 | `System/Intro` |

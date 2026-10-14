@@ -47,7 +47,14 @@ Claudeが「コードで組む → `look`で目視確認 → 直す」のルー�
 
 ## リグ
 
-- ボーンは`execute_blender_code`で`armature.edit_bones.new()`を使って組む。人型ならRoot → Hips → Spine → Chest → Neck → Headと、左右の腕・脚(`.L`/`.R`サフィックス)を用意する。
+- **味方キャラクターは、新しくボーンを組まず、`character.blend` のリグを土台にする。** 「こんな感じの味方キャラを作って」と頼まれたら、まず `character.blend` をコピーして新しいキャラの .blend を作り、そのリグに合わせてモデリング・モーションを作る。
+  - 置き場所: `C:/Users/<user>/blender/Dissidia-like/character.blend`(現状、各キャラの .blend はリポジトリ外のこのフォルダにある)
+  - 中身: アーマチュア1つ(27本。名前は `Bone`・`Bone.001`・`Bone.004.L` のような連番)と、入場 `JumpIn`(0〜60)・構え `Neutral`(0〜60)の2アクション。60fps
+  - 実例: `samurai.blend` はこのリグの27本をそのまま使い、刀用に `Katana`・`KatanaGrip`・`Saya` の3本を足しただけ。ボーン名・階層を変えないので、`JumpIn`・`Neutral` を土台に調整でき、Unity側のステート名(`JumpIn` など)もそのまま揃う
+  - 武器などの追加ボーンは足してよいが、既存の27本の名前と親子関係は変えない
+  - **コピーした直後に直すこと:** `character.blend` のアーマチュアは名前が `Armature`(規約は `Rig`)で、原点が足元より約4.1上にある。名前を `Rig` に変え、原点を足元へ移してから作り始める(手順は下の「作った後にリグ全体の原点をずらすとき」)。後から直すとモーション・エフェクト・Unity側の設定まで巻き込むので、最初に直す
+- **敵キャラクターの土台は、まだ決まっていない。** 既存の敵(`bat.blend`・`lion.blend`)は体の形がそれぞれ違い、共通のリグは無い。敵を作るときは、どのリグを土台にするか(新しく組むか、既存の敵のものを流用するか)をユーザーに確認してから始める
+- ボーンを新しく組む場合(敵、または土台の無いキャラ)は、`execute_blender_code`で`armature.edit_bones.new()`を使って組む。人型ならRoot → Hips → Spine → Chest → Neck → Headと、左右の腕・脚(`.L`/`.R`サフィックス)を用意する。
 - 既存FBXに合わせてUnity側はGeneric rig(`animationType: 2`)で取り込む。Humanoidにする場合はチケットで明示されたときだけにする。
 - スキニング: 有機的な形状は`parent_set(type='ARMATURE_AUTO')`(自動ウェイト)、メカ・ブロック的な形状はパーツごとに頂点グループを100%で割り当てる(リジッド)。ローポリのブロック形状は後者のほうが破綻しない。
 - 変形しない補助ボーンは`use_deform = False`にする(エクスポート時は`use_armature_deform_only`で除外される)。

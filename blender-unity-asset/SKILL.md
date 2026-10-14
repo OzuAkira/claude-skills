@@ -24,7 +24,10 @@ Claudeが「コードで組む → `look`で目視確認 → 直す」のルー�
 1. `mcp__blender__get_addon_status`で接続を確認する。失敗したら「Blender 5.2を起動してください」とユーザーに頼む(Claudeから勝手に起動・終了しない。ユーザーが作業中のことがある)。
    - MCPツールがセッションに読み込まれていない(登録直後でClaude Code未再起動など)が、Blenderは起動している場合は、`python scripts/blender_socket_exec.py <script.py>`で起動中のBlenderへ直接コードを送れる。ユーザーが開いているファイルをそのまま編集できるので、ヘッドレスでの直接書き換えより優先する。
 2. **`execute_blender_code`は認証もサンドボックスも無く、Blender内で任意のPythonを実行する。** 破壊的な操作(全削除・ファイル上書き)の前には必ず`bpy.ops.wm.save_mainfile()`で保存する。
-3. 作業用の.blendは**作業中のリポジトリ(またはworktree)直下の`Blender/<name>.blend`**に保存する。エクスポートスクリプトは.blendの位置から出力先を決めるため、これを守ればworktreeでもそのまま正しい`Assets/`へ出力される。`Assets/`配下に.blendを置くと、Unityが自前でBlenderを起動して取り込もうとするので置かない。
+3. 作業用の.blendは**リポジトリ外の`C:/Users/<user>/blender/Dissidia-like/<name>.blend`**に保存する(既存の`character.blend`・`samurai.blend`・`bat.blend`・`lion.blend`もここにある)。エフェクトのように1キャラに属さない素材は、同じフォルダの下にサブフォルダを切る(例: `effects/`)。
+   - .blendはgitで管理しないので、大きく作り変える前は同じフォルダにコピーを残す(例: `samurai_before_230.blend`)。
+   - .blendがリポジトリ外にあるため、書き出し先は.blendの位置からは決まらない。**エクスポート時は毎回、作業中のリポジトリ(またはworktree)の`Assets/Project/3dModel/origin`を`out_dir`に指定する**(下の「書き出し」参照)。worktreeを取り違えると別のworktreeへ書き出してしまうので注意する。
+   - `Assets/`配下に.blendを置くと、Unityが自前でBlenderを起動して取り込もうとするので置かない。
 
 ## モデリング規約
 
@@ -48,7 +51,7 @@ Claudeが「コードで組む → `look`で目視確認 → 直す」のルー�
 ## リグ
 
 - **味方キャラクターは、新しくボーンを組まず、`character.blend` のリグを土台にする。** 「こんな感じの味方キャラを作って」と頼まれたら、まず `character.blend` をコピーして新しいキャラの .blend を作り、そのリグに合わせてモデリング・モーションを作る。
-  - 置き場所: `C:/Users/<user>/blender/Dissidia-like/character.blend`(現状、各キャラの .blend はリポジトリ外のこのフォルダにある)
+  - 置き場所: `C:/Users/<user>/blender/Dissidia-like/character.blend`。コピーも同じフォルダに `<name>.blend` として置く
   - 中身: アーマチュア1つ(27本。名前は `Bone`・`Bone.001`・`Bone.004.L` のような連番)と、入場 `JumpIn`(0〜60)・構え `Neutral`(0〜60)の2アクション。60fps
   - 実例: `samurai.blend` はこのリグの27本をそのまま使い、刀用に `Katana`・`KatanaGrip`・`Saya` の3本を足しただけ。ボーン名・階層を変えないので、`JumpIn`・`Neutral` を土台に調整でき、Unity側のステート名(`JumpIn` など)もそのまま揃う
   - 武器などの追加ボーンは足してよいが、既存の27本の名前と親子関係は変えない
@@ -108,13 +111,16 @@ Claudeが「コードで組む → `look`で目視確認 → 直す」のルー�
 ```python
 exec(open(r"C:/Users/<user>/.claude/skills/blender-unity-asset/scripts/export_unity_fbx.py", encoding="utf-8").read())
 bpy.ops.wm.save_mainfile()
-print(export_unity_fbx("lion", dry_run=True))   # まず検査だけ行う
-print(export_unity_fbx("lion"))                 # 問題がなければ書き出す
+out = r"C:/Users/<user>/gitclone/Dissidia-oo-like/.claude/worktrees/<worktree名>/Assets/Project/3dModel/origin"   # 作業中のworktree
+print(export_unity_fbx("lion", out_dir=out, dry_run=True))   # まず検査だけ行う
+print(export_unity_fbx("lion", out_dir=out))                 # 問題がなければ書き出す
 ```
+
+- `out_dir`は必須(省略するとエラーになる)。作業中のチケットに割り当てたworktreeの`Assets/Project/3dModel/origin`を指定する。
 
 - 戻り値の`errors`が空でなければ書き出されない。`warnings`は内容を確認し、意図したものでなければ直す。
 - `clips`(名前とフレーム範囲)と`triangles`は、チケットの要件と照らし合わせる。
-- ヘッドレスで実行する場合: `blender -b Blender/lion.blend --python <script> -- --name lion`。
+- ヘッドレスで実行する場合: `blender -b C:/Users/<user>/blender/Dissidia-like/lion.blend --python <script> -- --name lion --out-dir <worktree>/Assets/Project/3dModel/origin`。
 - スクリプトが固定している設定(軸 -Z/Y、FBX_SCALE_ALL、リーフボーン無し、NLA経由のクリップ名、アーマチュアが無いモデルにだけApply Transform)の理由は、スクリプト冒頭のdocstringを参照。設定を変えたくなったら、まずそこを読む。
 
 ## Unity側
@@ -122,7 +128,7 @@ print(export_unity_fbx("lion"))                 # 問題がなければ書き出
 1. FBXを書き出すと、起動中のUnity Editorが自動でインポートする。`.meta`が生成されたことを確認する(生成されない場合はユーザーにEditorへフォーカスしてもらう)。
 2. インポート設定: Rig = Generic、Animation タブでクリップ名とループ(Loop Time)を設定する。既存のFBXと同じく`bakeAxisConversion`はOFFのままでよい(アーマチュアがあるモデルは、ルートの子`Rig`に-90°のX回転が残るが、見た目は正しい)。
 3. 配置は既存の構成に合わせる: モデルは`Assets/Project/3dModel/origin/<name>.fbx`、プレハブは`3dModel/Players/`または`3dModel/Enemies/`、AnimatorControllerとクリップは`Assets/Project/Animation/<name>/`。
-4. C#に手を入れていなくても、`.meta`や新しいアセットを含めてコミットする。.blend(`Blender/<name>.blend`)もソースとしてコミットする(`*.blend1`は`.gitignore`済み)。
+4. C#に手を入れていなくても、`.meta`や新しいアセットを含めてコミットする。.blendはリポジトリ外(`C:/Users/<user>/blender/Dissidia-like/`)に置く運用なのでコミットしない。
 
 ## よくあるハマりどころ
 

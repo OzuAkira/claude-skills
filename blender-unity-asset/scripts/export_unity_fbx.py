@@ -4,14 +4,15 @@
 
   Blender MCP 経由(execute_blender_code):
       exec(open(r"<このファイルの絶対パス>", encoding="utf-8").read())
-      print(export_unity_fbx("lion"))
+      print(export_unity_fbx("lion", out_dir=r"<worktree>/Assets/Project/3dModel/origin"))
 
   コマンドライン(ヘッドレス):
-      blender -b <name>.blend --python export_unity_fbx.py -- --name lion [--out-dir DIR] [--dry-run]
+      blender -b <name>.blend --python export_unity_fbx.py -- --name lion --out-dir DIR [--dry-run]
 
 書き出し規約:
-  - 出力先の既定値は「.blend の1つ上の階層/Assets/Project/3dModel/origin/<name>.fbx」。
-    .blend をリポジトリ(または worktree)直下の Blender/ に置く前提なので、worktree でもそのまま正しい場所に出る。
+  - 出力先(out_dir)は必須。作業中のリポジトリ(または worktree)の Assets/Project/3dModel/origin を毎回指定する。
+    .blend はリポジトリ外(C:/Users/<user>/blender/Dissidia-like/)に置く運用のため、.blend の位置からは出力先を決められない。
+    どの worktree へ書き出すかを取り違えないよう、既定値は持たせていない。
   - 軸: forward=-Z, up=Y。Blender で -Y 方向(フロントビューで手前)を向いたモデルが Unity の +Z を向く。
   - スケール: FBX_SCALE_ALL(Unity 側の File Scale が 1 になる)。
   - アーマチュアが無いモデルは Apply Transform(bake_space_transform) を使い、Unity 上の -90° 回転を消す。
@@ -88,10 +89,7 @@ def _scene_report(objects, actions):
 def export_unity_fbx(name, out_dir=None, dry_run=False):
     """シーン内の MESH/ARMATURE を <out_dir>/<name>.fbx に書き出し、結果を dict で返す。"""
     if out_dir is None:
-        if not bpy.data.filepath:
-            raise RuntimeError(".blend が未保存のため出力先を決められない。先に Blender/<name>.blend へ保存するか out_dir を指定する")
-        repo_root = os.path.dirname(os.path.dirname(bpy.path.abspath("//")))
-        out_dir = os.path.join(repo_root, DEFAULT_RELATIVE_OUT_DIR)
+        raise RuntimeError(f"out_dir を指定する(作業中のリポジトリまたは worktree の {DEFAULT_RELATIVE_OUT_DIR})")
     out_path = os.path.join(out_dir, f"{name}.fbx")
 
     objects = [o for o in bpy.context.scene.objects if o.type in EXPORT_TYPES and not o.hide_render]
@@ -171,7 +169,7 @@ def _main(argv):
 
     parser = argparse.ArgumentParser(prog="export_unity_fbx")
     parser.add_argument("--name", required=True)
-    parser.add_argument("--out-dir")
+    parser.add_argument("--out-dir", required=True)
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args(argv)
     result = export_unity_fbx(args.name, args.out_dir, args.dry_run)

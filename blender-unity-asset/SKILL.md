@@ -30,6 +30,10 @@ Claudeが「コードで組む → `look`で目視確認 → 直す」のルー�
 
 - 単位はメートル。シーンのUnit Scaleは1.0。キャラクターの身長は1.6〜2.0m程度を目安にする。
 - 原点は足元の中心(0,0,0)、Z-up。**正面は-Y**(Blenderのフロントビュー(テンキー1)で顔が見える向き)。エクスポート時の軸設定と組み合わさって、Unityの+Zを向く。チケット#167のようにプレハブ側で向きを補正する必要がなくなる。
+  - **アーマチュアがあるモデルでは、FBXの原点はシーンの原点ではなく`Rig`オブジェクトの原点になる。** メッシュを足元に置いても、`Rig`オブジェクトが足元より上にあると、Unityではその高さが原点になる。`Rig`オブジェクトの位置も足元の中心に置き、メッシュの最下点(足裏)が`Rig`の原点の高さに来るようにする。
+  - 2026-10-14(チケット#223/#230)、samurai.blendの`Rig`が足裏より約5.3上にあったため、Unityでモデルの原点が腰の高さになり、足元を原点に作ったオーラ・技の風が腰の高さから出た。直し方は「リグ」節の「作った後にリグ全体の原点をずらすとき」を参照。
+  - 書き出した後は、FBXをBlenderへ読み込み直して(`bpy.ops.import_scene.fbx`)、メッシュの最下点がほぼ0になっているかを確かめる。向きの確認には使えない(「よくあるハマりどころ」参照)が、原点の高さの確認には使える。
+  - 既存のキャラ(既定の味方・敵)は原点が腰付近にある。原点を足元に直したキャラと立つ高さを揃えるときは、シーンのスロット座標ではなく、キャラのプレハブの子`model`の位置で吸収する(スロット座標は全キャラ共通のため。Spec-Documentsの設計判断D-157)。
 - メッシュはスケール・回転を適用(`bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)`)してから書き出す。エクスポートスクリプトは未適用の場合に警告を返す。
 - オブジェクト名: メッシュ=`Body`(複数ある場合は`Body_Head`のように部位名を付ける)、アーマチュア=`Rig`。アーマチュアは1ファイルにつき1つまで。
 - ポリゴン数は、既存のローポリ寄りの見た目に合わせる。目安としてキャラクターは5k三角形以下とし、エクスポート結果の`triangles`で確認する。
@@ -49,6 +53,37 @@ Claudeが「コードで組む → `look`で目視確認 → 直す」のルー�
 - 変形しない補助ボーンは`use_deform = False`にする(エクスポート時は`use_armature_deform_only`で除外される)。
 - 胴体系のボーンは親子でつなぐ(腰 → 胸 → 首・頭/肩・上腕)。どれかがルート直下にあると、腰を回したときにその部分だけ取り残されて体が裂ける。
 - 武器のボーンは持ち手(柄頭 → 鍔)に置き、Y軸を刃の方向に向ける。持ち替え(納刀・抜刀など)は、手の子にした補助ボーンへの Copy Transforms と、その影響度のキーで切り替える。補助ボーンのレスト位置を逆算するときは、**Rigオブジェクトの変形が混ざらないようアーマチュア空間で計算し、NLAトラックはミュートしておく**。補助ボーンにキー以外のポーズ変形(手で動かした跡)が残っていると、その分ずれる。
+- **作った後にリグ全体の原点をずらすとき(全ボーンのレスト位置をまとめて動かすとき)は、接続されたボーンに移動が二重にかかる。**
+  - `use_connect = True` のボーンは、親の `tail` と子の `head` が同じ1点として連動している。編集モードで親の `tail` を動かすと、子の `head` も自動で同じだけ動く。
+  - そのため `for eb in edit_bones: eb.head.z += d; eb.tail.z += d` のように全ボーンへ「足し算」で移動を入れると、親の `tail` を動かした時点で子の `head` が `d` 動き、さらに子自身の番で `d` が足されて、**接続された子の `head` だけが `2d` 動く。** ボーンの長さと向きが変わり、レスト姿勢が崩れる。
+  - 崩れたレスト姿勢は、IKや Copy Transforms を通して全モーションの腕や武器の位置に響く。2026-10-14(チケット#230)、ルートボーンの位置は一致していたのに、右手と刀の位置が数ユニットずれた。ルートだけ見て確認すると見逃す。
+  - 正しいやり方: **先に全ボーンの元の `head`/`tail`/`roll` を辞書に覚えてから、「元の値 + d」を絶対値で代入する。** 代入なら、親と子のどちらを先に処理しても同じ点に収まる。
+  - リグの原点を足元へ下げる一連の手順(見た目の位置は変えない):
+
+    ```python
+    from mathutils import Matrix, Vector
+    rig = bpy.data.objects["Rig"]
+    meshes = [o for o in bpy.data.objects if o.type == "MESH" and o.parent == rig]
+    feet_z = min((o.matrix_world @ v.co).z for o in meshes for v in o.data.vertices)
+    d = rig.location.z - feet_z                     # Rigの原点から足裏までの距離
+    shift = Matrix.Translation(Vector((0, 0, d)))
+
+    bpy.context.view_layer.objects.active = rig
+    bpy.ops.object.mode_set(mode="EDIT")
+    original = {eb.name: (eb.head.copy(), eb.tail.copy(), eb.roll) for eb in rig.data.edit_bones}
+    for eb in rig.data.edit_bones:
+        head, tail, roll = original[eb.name]
+        eb.head = head + Vector((0, 0, d))          # += で足さない(接続ボーンで二重になる)
+        eb.tail = tail + Vector((0, 0, d))
+        eb.roll = roll
+    bpy.ops.object.mode_set(mode="OBJECT")
+
+    for o in meshes:                                # 親がOBJECTの子メッシュは、親の逆行列で上げ分を打ち消す
+        o.matrix_parent_inverse = shift @ o.matrix_parent_inverse
+    rig.location.z -= d                             # 最後にRigの原点を足元へ下げる
+    ```
+  - ポーズのキーはボーンのレスト位置からの相対値なので、全ボーンを同じだけ動かしていればキーは直さなくてよい。Copy Transforms のようにアーマチュア空間で効くコンストレイントも影響を受けない。Child Of のように逆行列(`inverse_matrix`)を持つコンストレイントがある場合は、その逆行列も直す必要がある。
+  - **やる前に .blend をコピーしてバックアップし、やった後は、動かす前の .blend と複数のアクション・フレームで主要ボーン(ルート・両手・武器)のワールド座標を比べ、一致することを確かめる。** レスト位置を目で見ただけでは崩れに気づけない。
 
 ## モーション
 

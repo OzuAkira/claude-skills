@@ -43,6 +43,7 @@ git add -A && git commit -m "..." && git push
 | `mermaid-diagrams` | Mermaid記法の構文とハマりどころ | 汎用 |
 | `test-case-design` | C#/Unityのテスト観点の洗い出し | 汎用（Unity前提） |
 | `blender-unity-asset` | Blender MCPでのモデル・モーション制作とUnity向けFBX書き出し（スクリプト同梱） | Dissidia-oo-like専用 |
+| `dissidia-character-implementation` | プレイヤーキャラ1体の追加手順（要件確認→モデル・モーション・エフェクト素材→Unity組み込み→エフェクト実装→クローズ）と過去の落とし穴 | Dissidia-oo-like専用 |
 
 ## 注意
 

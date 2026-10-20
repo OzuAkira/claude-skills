@@ -11,7 +11,8 @@ Blender: `C:/Program Files/Blender Foundation/Blender 5.2/blender.exe`。ヘッ�
 | `character.blend` | `Armature` | 1.6 | 27 | `Cube*`・`Sphere*`の小部品多数 | Neutral 60・JumpIn 60・Damaged 30・Down 90 | Neutral・JumpIn有効、Damaged・Downミュート |
 | `samurai.blend` | `Rig` | -3.027 | 30(+`Katana`・`Saya`・`KatanaGrip`) | Body 400・Armor 384・Helmet 608・Katana 118・Saya 68 | Neutral 60・JumpIn 60・ShippuGiri 240・Suijin 180・Hyoizan 300・Damaged 30・Down 90 | Neutral有効、JumpInミュート |
 | `mage.blend` | `Rig` | 0 | 28(+`Staff`) | Body 4,852 | Neutral 60・JumpIn 60・ThunderClaymore 183・Earthquake 160・Meteor 297・Damaged 30・Down 90 | Neutral有効、JumpInミュート |
-| `thief.blend` | `Rig` | 0 | 28(+`Gun`) | Body 1,368・Gear 1,224・Gun 380 | (作成中) | (作成中) |
+| `thief.blend` | `Rig` | 0 | 28(+`Gun`) | Body 1,368・Gear 1,224・Rifle 380 | Neutral 60・JumpIn 60・SteelShot 150・AquaBullet 165・MirageSwap 245・Damaged 30・Down 90 | Neutral・JumpIn有効、ほかはミュート |
+| `knight.blend` | `Rig` | 0 | 28(+`Sword`) | Body 1,974・Armor 2,616・Greatsword 268 | Neutral 60・JumpIn 60・KaitenGiri 180・Kabutowari 196・Cyclone 232・Damaged 30・Down 90・CoverIn 30・CoverGuard 60・CoverHit 30・CoverOut 30 | Neutral・JumpIn有効、ほかはミュート |
 
 - `samurai.blend`の`Rig`の位置z=-3.027は、#230でリグの原点を足元へ動かした結果(`blender-unity-asset`の手順で`rig.location.z -= d`)。
 - NLAのミュート状態はファイルごとに揃っていない(上表)。スクリプトのコメント(`character_damage_down_v2.py`・`thief_motions.py`)は「Neutral・JumpInを有効、それ以外はミュート」で、FBX書き出しスクリプトは書き出し中だけNLAを積み替えて元に戻すので、書き出し結果には影響しない。
@@ -47,6 +48,7 @@ Blender: `C:/Program Files/Blender Foundation/Blender 5.2/blender.exe`。ヘッ�
 
 | スクリプト | 対象 | 内容 |
 |---|---|---|
+| `knight_build.py` | 騎士 | `thief_build.py`と同じ作り。大剣は右手の子の`Sword`ボーン、メッシュは`Greatsword`。**刃の幅は右前腕の向き(-X)にそろえる**(普通の握り方。手の甲の向き(Z)にそろえると、手首をまっすぐにしたとき剣の腹が正面を向かない)。体や手足に沿って曲げた板(`curved_plate`)で鎧を組む(楕円体を切った殻は球に見えた) |
 | `thief_build.py` | 盗賊 | **新キャラの雛形に使う。** `mage.blend`を開き、メッシュ・アクション・NLA・`Staff`を消して`Gun`ボーンを右手の子に追加、`Builder`(bmesh)で`Body`/`Gear`/`Gun`を組み、各部品を1ボーン100%で付けてフラットシェーディングにし、別名で保存。`-- <出力.blend>` |
 | `samurai_build.py` | サムライ | `character.blend`のアーマチュアを`Rig`に改名して流用し、`Body`/`Armor`/`Helmet`を組む(旧方式。リグの原点修正前) |
 | `katana_build.py` | サムライ | 刀と鞘のボーン・メッシュを追加し、抜刀/納刀をCopy Transformsで切り替えられるようにする |
@@ -55,8 +57,11 @@ Blender: `C:/Program Files/Blender Foundation/Blender 5.2/blender.exe`。ヘッ�
 
 | スクリプト | 対象 | 内容 |
 |---|---|---|
+| `knight_pose.py` | 騎士 | **新キャラのポーズの雛形に使う(`thief_pose.py`の改良版)。** 武器の位置・向きから2ボーンIKで腕を逆算するのに加えて、(1) 手の位置に合わせて鎖骨を自動で上げ・前へ出す`auto_clav`、(2) 前腕のひねりを手の回転のツイスト成分にそろえる、(3) `straight_wrist`(手首を曲げず剣を手に従わせる)、(4) `sagittal`(縦に振る剣の刃の向きを真上で反転させない)、(5) キーを打つとき四元数の符号を前のキーにそろえる、(6) `densify`: キーの間をボーンの回転ではなくポーズの値(手の位置・剣の向き・体の向き)でキャットマル-ロム補間し、2フレームおきにIKを解き直す。(5)(6)が無いと、キーの間で腕と剣が逆回りして急に速く見えた |
+| `knight_motions.py` | 騎士 | Neutral(頭の後ろに担ぐ)/JumpIn/KaitenGiri/Kabutowari/Cyclone/Cover*を作る。`-- [save] [動作名...]`。回転は`spin_keys`(90°ごとにキー)、向きの値は回転の後も続けた数にする(945°→-95°のように飛ばすと逆回り)。両手持ちで頭を体の向きの逆へ戻さない(回転で顔がねじれた)。担ぐ構え⇔両手持ちの間は頭上へ持ち上げる`lifted`を挟む |
+| `knight_damage_down.py` | 騎士 | `thief_damage_down.py`と同じ。仰向けの手首の向きは、刀身が体に触れず平らに寝る組み合わせを総当たりで選んだ(X -90°・Y 45°) |
 | `thief_pose.py` | 盗賊 | ポーズ組み立てのヘルパー。体幹・脚は`character_damage_down.py`と同じFK、銃を持つ腕は銃の位置・向きから2ボーンIKで逆算 |
-| `thief_motions.py` | 盗賊 | Neutral/JumpIn/SteelShot/AquaBullet/MirageSwapを作る(作成中)。`-- [save] [動作名...]`。JumpInの跳躍は`Rig`のz(`obj_z`) |
+| `thief_motions.py` | 盗賊 | Neutral/JumpIn/SteelShot/AquaBullet/MirageSwapを作る。`-- [save] [動作名...]`。JumpInの跳躍は`Rig`のz(`obj_z`) |
 | `hasso.py` | サムライ | Neutralを八相の構えに作り替える。刀の位置を先に決め、手を逆算。IKで合わせてFKへ焼き込む |
 | `shippu.py`・`suijin.py`・`hyoizan.py` | サムライ | 技のアクション。パラメータ(刀の位置・向き、ひねり、足)にキーを打ち、毎フレームIKで解いてFKへ焼く。Rigにもルートボーンにも水平移動のキーを打たない |
 | `character_damage_down.py` | 共通ヘルパー | `B`・`PARENT`・`ORDER`・`base_pose`・`apply_pose`・`ground_pose`・`make_action`(4.4以降のスロット方式に対応)・`push_to_nla` |

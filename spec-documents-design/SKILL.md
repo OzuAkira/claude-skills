@@ -63,6 +63,7 @@ Spec-Documents/
 | 敵ギミック | `System/Gimmick`, `MasterSO/Gimmick` |
 | 敵AI | `System/EnemyAI`, `MasterSO/Ability/ActivationConditions` |
 | 戦闘メニュー・入力 | `System/Menu`, `System/Input` |
+| バフ・デバフ確認 | `System/StatusInspect` |
 | ポーズ | `System/Pause` |
 | 戦闘開始 | `System/Intro` |
 | 戦闘終了・結果 | `System/Result` |

@@ -23,6 +23,8 @@ description: Dissidia-oo-likeリポジトリでClaude Codeが作業する際は�
 | flandre | worktree-flandre | |
 | remilia | worktree-remilia | |
 | sakuya | worktree-sakuya | |
+| youmu | worktree-youmu | |
+| patchouli | worktree-patchouli | |
 
 このリスト自体(名前・ブランチの対応)は滅多に変わらない固定情報のみを載せる。「今どのチケットが使っているか」という可変状態はこのSKILL.md(gitコミット対象)では管理しない(下記参照)。
 

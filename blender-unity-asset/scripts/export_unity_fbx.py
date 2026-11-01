@@ -26,6 +26,7 @@ import os
 import sys
 
 import bpy
+from mathutils import Matrix
 
 DEFAULT_RELATIVE_OUT_DIR = os.path.join("Assets", "Project", "3dModel", "origin")
 EXPORT_TYPES = {"MESH", "ARMATURE"}
@@ -60,6 +61,21 @@ def _validate(objects, armatures, actions):
             warnings.append(f"{obj.name}: スケール未適用 {tuple(round(s, 3) for s in obj.scale)}")
         if obj.type == "MESH" and any(abs(r) > 1e-4 for r in obj.rotation_euler) and obj.parent is None:
             warnings.append(f"{obj.name}: 回転未適用 {tuple(round(r, 3) for r in obj.rotation_euler)}")
+    identity = Matrix.Identity(4)
+    for arm in armatures:
+        if any(abs(a - b) > 1e-4 for ra, rb in zip(arm.matrix_world, identity) for a, b in zip(ra, rb)):
+            warnings.append(
+                f"{arm.name}: アーマチュアの位置・回転・スケールが未適用。Unity で非一様スケールがあるとメッシュの形が"
+                f"Blender とずれる(モリコーで頭が潰れた。2026-10-22 #303)。ボーンとメッシュへ適用してから書き出す")
+    for obj in objects:
+        # スキンメッシュ(アーマチュアモディファイア付き)は、Unity ではメッシュのノードの位置・回転が無視される。
+        # オブジェクトの変換で位置や向きを調整してあっても FBX には出ないので、頂点へ焼き込む必要がある
+        if obj.type == "MESH" and any(m.type == "ARMATURE" for m in obj.modifiers):
+            basis = obj.matrix_basis
+            if any(abs(a - b) > 1e-4 for ra, rb in zip(basis, identity) for a, b in zip(ra, rb)):
+                warnings.append(
+                    f"{obj.name}: スキンメッシュのオブジェクトに位置・回転・スケールが残っている。Unity では無視されるので、"
+                    f"頂点へ適用する(data.transform(matrix_basis) のあと matrix_basis を単位行列に。2026-10-22 #303)")
     names = [a.name for a in actions]
     for name in names:
         if "|" in name or name != name.strip():

@@ -16,17 +16,16 @@ description: Dissidia-oo-likeリポジトリでClaude Codeが作業する際は�
 
 | 名前 | ブランチ | 備考 |
 |---|---|---|
-| investigate-159-lifetimescope | worktree-investigate-159-lifetimescope | 命名規則変更前からの運用中worktreeのため、リネームせずそのまま維持。現在も使用中のため下記「使用状況の管理」のピック対象から常時除外(詳細はNotion「worktrees使用状況」DBの当該行の備考参照) |
 | koishi | worktree-koishi | |
 | marisa | worktree-marisa | |
 | reimu | worktree-reimu | |
 | flandre | worktree-flandre | |
 | remilia | worktree-remilia | |
 | sakuya | worktree-sakuya | |
-| youmu | worktree-youmu | |
+| chilno | worktree-chilno | 2026-11-01、DBの行名に合わせてyoumuからリネーム |
 | patchouli | worktree-patchouli | |
 
-このリスト自体(名前・ブランチの対応)は滅多に変わらない固定情報のみを載せる。「今どのチケットが使っているか」という可変状態はこのSKILL.md(gitコミット対象)では管理しない(下記参照)。
+このリスト自体(名前・ブランチの対応)は滅多に変わらない固定情報のみを載せる。**名前の正はNotion「worktrees使用状況」DB。** 実体(`git worktree list`)やこの表と食い違ったら、DBに合わせて実体(`git worktree move`・`git branch -m`)とこの表を直す(2026-11-01、ユーザー指示)。「今どのチケットが使っているか」という可変状態はこのSKILL.md(gitコミット対象)では管理しない(下記参照)。
 
 ## 使用状況の管理(Notion、2026-09-09追加)
 
@@ -36,13 +35,12 @@ description: Dissidia-oo-likeリポジトリでClaude Codeが作業する際は�
 
 - **割り当て**: 空きworktreeを選ぶ手順・タイミングは`dissidia-ticket-workflow`スキル「0.6 worktreeの割り当てとセッション名」参照。
 - **解放**: 対応する実装チケットが完了しブランチを整理するタイミングで、そのworktree行の`使用中チケット`を空にする(同じく`dissidia-ticket-workflow`スキル参照)。
-- `investigate-159-lifetimescope`は例外的に常時使用中扱いとし、このDB上でも空きに戻さない(上記ロースター表参照)。
 
 ## 命名規則
 
 - 新規に追加するworktreeの名前は、チケットIDやタスク内容ではなく、ユーザーの好きなキャラクターの固有名詞を使う(`claude --worktree`省略時の自動生成名や、タスク内容に由来する名前は使わない)。
 - ブランチ名は`worktree-<名前>`、作業ディレクトリは`.claude/worktrees/<名前>/`とする。
-- 既存のworktree(`investigate-159-lifetimescope`など)は、命名規則が変わったことを理由にリネームしない。
+- 既存のworktreeは、命名規則が変わったことを理由にリネームしない。
 
 ## 作成手順
 

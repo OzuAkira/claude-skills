@@ -22,7 +22,7 @@ description: Dissidia-oo-likeリポジトリでClaude Codeが作業する際は�
 | flandre | worktree-flandre | |
 | remilia | worktree-remilia | |
 | sakuya | worktree-sakuya | |
-| chilno | worktree-chilno | 2026-11-01、DBの行名に合わせてyoumuからリネーム |
+| cirno | worktree-cirno | 2026-11-01、youmuからリネーム |
 | patchouli | worktree-patchouli | |
 
 このリスト自体(名前・ブランチの対応)は滅多に変わらない固定情報のみを載せる。**名前の正はNotion「worktrees使用状況」DB。** 実体(`git worktree list`)やこの表と食い違ったら、DBに合わせて実体(`git worktree move`・`git branch -m`)とこの表を直す(2026-11-01、ユーザー指示)。「今どのチケットが使っているか」という可変状態はこのSKILL.md(gitコミット対象)では管理しない(下記参照)。

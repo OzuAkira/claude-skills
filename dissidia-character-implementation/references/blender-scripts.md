@@ -49,6 +49,7 @@ Blender: `C:/Program Files/Blender Foundation/Blender 5.2/blender.exe`。ヘッ�
 | スクリプト | 対象 | 内容 |
 |---|---|---|
 | `knight_build.py` | 騎士 | `thief_build.py`と同じ作り。大剣は右手の子の`Sword`ボーン、メッシュは`Greatsword`。**刃の幅は右前腕の向き(-X)にそろえる**(普通の握り方。手の甲の向き(Z)にそろえると、手首をまっすぐにしたとき剣の腹が正面を向かない)。体や手足に沿って曲げた板(`curved_plate`)で鎧を組む(楕円体を切った殻は球に見えた) |
+| `healmage_build.py` | 白魔導士 | `thief_build.py`の杖版。`Body`/`Skirt`(腰のボーンに付ける)/`Gear`/`Rod`。左手の子に`Staff`ボーン(握りから小指の側`+Y`へ。杖は拳の中を親指〜小指の向きに通る)。`-- <出力.blend>` |
 | `thief_build.py` | 盗賊 | **新キャラの雛形に使う。** `mage.blend`を開き、メッシュ・アクション・NLA・`Staff`を消して`Gun`ボーンを右手の子に追加、`Builder`(bmesh)で`Body`/`Gear`/`Gun`を組み、各部品を1ボーン100%で付けてフラットシェーディングにし、別名で保存。`-- <出力.blend>` |
 | `samurai_build.py` | サムライ | `character.blend`のアーマチュアを`Rig`に改名して流用し、`Body`/`Armor`/`Helmet`を組む(旧方式。リグの原点修正前) |
 | `katana_build.py` | サムライ | 刀と鞘のボーン・メッシュを追加し、抜刀/納刀をCopy Transformsで切り替えられるようにする |
@@ -58,6 +59,8 @@ Blender: `C:/Program Files/Blender Foundation/Blender 5.2/blender.exe`。ヘッ�
 | スクリプト | 対象 | 内容 |
 |---|---|---|
 | `knight_pose.py` | 騎士 | **新キャラのポーズの雛形に使う(`thief_pose.py`の改良版)。** 武器の位置・向きから2ボーンIKで腕を逆算するのに加えて、(1) 手の位置に合わせて鎖骨を自動で上げ・前へ出す`auto_clav`、(2) 前腕のひねりを手の回転のツイスト成分にそろえる、(3) `straight_wrist`(手首を曲げず剣を手に従わせる)、(4) `sagittal`(縦に振る剣の刃の向きを真上で反転させない)、(5) キーを打つとき四元数の符号を前のキーにそろえる、(6) `densify`: キーの間をボーンの回転ではなくポーズの値(手の位置・剣の向き・体の向き)でキャットマル-ロム補間し、2フレームおきにIKを解き直す。(5)(6)が無いと、キーの間で腕と剣が逆回りして急に速く見えた |
+| `healmage_pose.py`・`healmage_motions.py` | 白魔導士 | `knight_pose.py`の杖版(杖を持つ主の手は左手)。`straight_wrist`(手首を前腕の延長に置く)・`arm_ext`(肘を伸ばし切る)・`wrist_bend`(手の甲の向きを変えずに手首を曲げて杖を腕の向きへ寄せる)を足した。`densify`の補間は、`right`の有無が違うキーの間では重みの大きい方の値を使う(両手持ち⇔片手持ちの持ち替えで杖が振れない)。`healmage_damage_down.py`は`knight_damage_down.py`の杖版 |
+| `fx_healmage_build.py`・`fx_healmage_video.py` | 白魔導士 | `fx_thief_build.py`・`fx_thief_video.py`と同じ作り。素材は`effects/healmage/`(README参照)。光線は帯と芯を別メッシュにする(D-194)。動画は`FX_STILLS="60,90"`で確認用の静止画だけ出せる |
 | `knight_motions.py` | 騎士 | Neutral(頭の後ろに担ぐ)/JumpIn/KaitenGiri/Kabutowari/Cyclone/Cover*を作る。`-- [save] [動作名...]`。回転は`spin_keys`(90°ごとにキー)、向きの値は回転の後も続けた数にする(945°→-95°のように飛ばすと逆回り)。両手持ちで頭を体の向きの逆へ戻さない(回転で顔がねじれた)。担ぐ構え⇔両手持ちの間は頭上へ持ち上げる`lifted`を挟む |
 | `knight_damage_down.py` | 騎士 | `thief_damage_down.py`と同じ。仰向けの手首の向きは、刀身が体に触れず平らに寝る組み合わせを総当たりで選んだ(X -90°・Y 45°) |
 | `thief_pose.py` | 盗賊 | ポーズ組み立てのヘルパー。体幹・脚は`character_damage_down.py`と同じFK、銃を持つ腕は銃の位置・向きから2ボーンIKで逆算 |
